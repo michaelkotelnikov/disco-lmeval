@@ -1,0 +1,48 @@
+apiVersion: trustyai.opendatahub.io/v1alpha1
+kind: LMEvalJob
+metadata:
+  name: offline50-chat-airgap-a
+spec:
+  allowOnline: false
+  allowCodeExecution: false
+  logSamples: true
+  batchSize: "1"
+  chatTemplate:
+    enabled: true
+  model: local-chat-completions
+  modelArgs:
+  - name: model
+    value: <MODEL_NAME>
+  - name: base_url
+    value: https://<MODEL_URL>/v1/chat/completions
+  - name: tokenizer_backend
+    value: "None"
+  - name: tokenized_requests
+    value: "False"
+  - name: eos_string
+    value: "EOS"
+  - name: num_concurrent
+    value: "1"
+  - name: max_retries
+    value: "3"
+  taskList:
+    taskNames:
+    - offline50
+  genArgs:
+  - name: temperature
+    value: "0.1"
+  - name: max_tokens
+    value: "32"
+  pod:
+    volumes:
+    - name: offline50
+      configMap:
+        name: lmeval-offline50
+    container:
+      volumeMounts:
+      - name: offline50
+        mountPath: /opt/app-root/src/my_tasks
+        readOnly: true
+  outputs:
+    pvcManaged:
+      size: 200Mi
